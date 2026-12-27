@@ -1,0 +1,11 @@
+[Unit]
+Description=ClipSync bidirectional clipboard daemon
+After=network-online.target graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/clipsyncd
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

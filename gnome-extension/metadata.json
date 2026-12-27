@@ -1,0 +1,7 @@
+{
+  "uuid": "clipsync@biloo0.local",
+  "name": "ClipSync",
+  "description": "Bidirectional clipboard sync (text & images) with Pixel 7a over Tailscale.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "version": 1
+}
