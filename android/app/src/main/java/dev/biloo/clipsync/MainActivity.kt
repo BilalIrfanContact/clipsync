@@ -123,7 +123,11 @@ class MainActivity : AppCompatActivity() {
             container.addView(it, lp)
         }
 
-        setContentView(ScrollView(this).apply { addView(container) })
+        val scrollView = ScrollView(this).apply {
+            fitsSystemWindows = true
+            addView(container)
+        }
+        setContentView(scrollView)
 
         Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
         refreshShizukuStatus()

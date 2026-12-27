@@ -5,9 +5,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import android.util.Log
+import org.lsposed.hiddenapibypass.HiddenApiBypass
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuBinderWrapper
 import rikka.shizuku.SystemServiceHelper
@@ -55,6 +57,9 @@ class ShizukuClipboardBridge(
         if (!isReady()) return false
 
         return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                runCatching { HiddenApiBypass.addHiddenApiExemptions("") }
+            }
             val rawBinder = SystemServiceHelper.getSystemService("clipboard")
                 ?: error("clipboard system service not found")
             val wrapped = ShizukuBinderWrapper(rawBinder)
@@ -149,9 +154,12 @@ class ShizukuClipboardBridge(
      */
     private fun invokeClipboardMethod(target: Any, methodName: String, firstArg: Any?): Any? {
         val candidates = target.javaClass.methods.filter { it.name == methodName }
-        require(candidates.isNotEmpty()) { "Method $methodName not found on IClipboard" }
+        require(candidates.isNotEmpty()) {
+            val available = target.javaClass.methods.map { it.name }.distinct().sorted().joinToString()
+            "Method $methodName not found on IClipboard (available: $available)"
+        }
 
-        // Prefer the most complete overload (Android 14–16 include userId + deviceId).
+        // Prefer the most complete overload (Android 14–17 include userId + deviceId).
         val method: Method = candidates.maxByOrNull { it.parameterCount }!!
         val params = method.parameterTypes
         val args = arrayOfNulls<Any>(params.size)
@@ -176,6 +184,7 @@ class ShizukuClipboardBridge(
                 else -> null
             }
         }
+        Log.d(TAG, "Invoking IClipboard.${method.name}(${params.joinToString { it.simpleName }})")
         return method.invoke(target, *args)
     }
 
