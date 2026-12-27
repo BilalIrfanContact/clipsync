@@ -2,18 +2,9 @@
 
 Automatic, bidirectional clipboard sync for **text and images** between **Ubuntu (GNOME on Wayland)** and **Android** over **Tailscale** so copying on your laptop lets you paste on your phone and vice versa, even when your phone is on mobile data.
 
-## How it works
+![ClipSync architecture](docs/architecture.svg)
 
-```text
-Ubuntu (GNOME Wayland)                           Android (Android 10–17)
-──────────────────────                           ───────────────────────────────
-GNOME Shell extension (Meta.Selection)
-        │  Unix socket (newline JSON)
-        ▼
-clipsyncd (Rust daemon, ~1 MB RAM)  ◀═══ WS ═══▶ ClipSync app (Foreground Service)
-        port 8765 over Tailscale                    ├── Shizuku (background clipboard)
-                                                    └── ScreenshotWatcher (MediaStore)
-```
+## How it works
 
 Both GNOME on Wayland and Android 10+ block regular background apps from reading your clipboard. ClipSync solves each side directly without root or cloud relays:
 
