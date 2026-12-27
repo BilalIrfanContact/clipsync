@@ -246,7 +246,7 @@ fn request_has_valid_token(req: &Request, expected: &str) -> bool {
     false
 }
 
-/// Handle a remote Pixel 7a WebSocket connection over Tailscale.
+/// Handle a remote Android WebSocket connection over Tailscale.
 async fn handle_ws_client(
     stream: TcpStream,
     addr: String,

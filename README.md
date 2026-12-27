@@ -5,7 +5,7 @@ Automatic, bidirectional clipboard sync for **text and images** between **Ubuntu
 ## How it works
 
 ```text
-Ubuntu (GNOME Wayland)                           Android (Pixel / Android 10–17)
+Ubuntu (GNOME Wayland)                           Android (Android 10–17)
 ──────────────────────                           ───────────────────────────────
 GNOME Shell extension (Meta.Selection)
         │  Unix socket (newline JSON)
@@ -37,12 +37,12 @@ Both GNOME on Wayland and Android 10+ block regular background apps from reading
 ./scripts/install-ubuntu.sh
 ```
 
-This builds `clipsyncd`, installs and starts the `clipsyncd.service` user unit, generates `~/.config/clipsync/config.json` with a random token, and symlinks the GNOME extension into `~/.local/share/gnome-shell/extensions/clipsync@biloo0.local`.
+This builds `clipsyncd`, installs and starts the `clipsyncd.service` user unit, generates `~/.config/clipsync/config.json` with a random token, and symlinks the GNOME extension into `~/.local/share/gnome-shell/extensions/clipsync@local`.
 
 Because GNOME on Wayland only discovers newly added extensions on login, **log out and log back in once**, then enable it:
 
 ```bash
-gnome-extensions enable clipsync@biloo0.local
+gnome-extensions enable clipsync@local
 ```
 
 ### 2. Android phone

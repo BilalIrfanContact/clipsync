@@ -111,12 +111,12 @@ mod tests {
         let mut clip = ClipPayload {
             mime: "text/plain;charset=utf-8".into(),
             hash: String::new(),
-            data: "hello pixel".into(),
+            data: "hello android".into(),
             ts: 123,
         };
         clip.validate(1024).expect("text should validate");
         assert_eq!(clip.mime, "text/plain");
-        assert_eq!(clip.hash, ClipPayload::compute_hash("text/plain", b"hello pixel"));
+        assert_eq!(clip.hash, ClipPayload::compute_hash("text/plain", b"hello android"));
     }
 
     #[test]

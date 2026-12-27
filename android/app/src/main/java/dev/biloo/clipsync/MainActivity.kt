@@ -97,7 +97,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         syncScreenshotsBox = CheckBox(this).apply {
-            text = "Auto-sync new Pixel screenshots to laptop"
+            text = "Auto-sync new screenshots to laptop"
             isChecked = prefs.getBoolean(ClipSyncService.KEY_SYNC_SCREENSHOTS, true)
             setPadding(0, gap / 2, 0, gap / 2)
         }

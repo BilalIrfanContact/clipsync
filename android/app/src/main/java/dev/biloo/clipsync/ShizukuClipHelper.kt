@@ -5,7 +5,7 @@ import kotlin.system.exitProcess
 
 /**
  * Runs inside Shizuku's privileged shell process (UID 2000) so we can read protected
- * content:// image URIs from other apps (like Chrome or Pixel Screenshots) when copied.
+ * content:// image URIs from other apps (like Chrome or Android screenshots) when copied.
  */
 class ShizukuClipHelper : IShizukuClipHelper.Stub() {
     override fun destroy() {

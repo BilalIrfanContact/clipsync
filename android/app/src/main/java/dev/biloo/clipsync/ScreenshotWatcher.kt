@@ -12,7 +12,7 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executor
 
 /**
- * Watches MediaStore for newly saved Pixel screenshots (Pictures/Screenshots) and forwards them
+ * Watches MediaStore for newly saved Android screenshots (Pictures/Screenshots) and forwards them
  * so taking a screenshot on the phone immediately updates the laptop clipboard, matching Gboard's UX.
  */
 class ScreenshotWatcher(
@@ -110,7 +110,7 @@ class ScreenshotWatcher(
         val bytes = readBytes(uri) ?: return
         if (bytes.isEmpty() || bytes.size > ClipProtocol.MAX_BYTES) return
 
-        Log.i(TAG, "Detected new Pixel screenshot (id=${latest.id}, ${latest.mime}, ${bytes.size} bytes)")
+        Log.i(TAG, "Detected new Android screenshot (id=${latest.id}, ${latest.mime}, ${bytes.size} bytes)")
         onScreenshotReady(latest.mime, bytes)
     }
 

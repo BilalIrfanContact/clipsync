@@ -195,7 +195,7 @@ class ClipSyncService : Service() {
                 }
                 updateNotification("Connected ($shizukuNote)")
                 updateStatusBroadcast("Connected ($shizukuNote)")
-                ws.send(ClipProtocol.encodeHelloJson("pixel-7a"))
+                ws.send(ClipProtocol.encodeHelloJson("android"))
             }
 
             override fun onMessage(ws: WebSocket, text: String) {
@@ -247,7 +247,7 @@ class ClipSyncService : Service() {
         val item = clipData.getItemAt(0)
         val desc = clipData.description
 
-        // 1) Check for image URI first (e.g., Chrome "Copy image" or Pixel screenshot "Copy").
+        // 1) Check for image URI first (e.g., Chrome "Copy image" or screenshot "Copy").
         val uri = item.uri
         if (uri != null) {
             val mime = detectImageMime(desc, uri)
