@@ -1,6 +1,6 @@
 # ClipSync
 
-Automatic, bidirectional clipboard sync for **text and images** between **Ubuntu (GNOME on Wayland)** and **Android** over **Tailscale**—so copying on your laptop lets you paste on your phone and vice versa, even when your phone is on mobile data.
+Automatic, bidirectional clipboard sync for **text and images** between **Ubuntu (GNOME on Wayland)** and **Android** over **Tailscale** so copying on your laptop lets you paste on your phone and vice versa, even when your phone is on mobile data.
 
 ## How it works
 
