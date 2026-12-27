@@ -6,7 +6,7 @@ Bidirectional clipboard sync (text and images) between Ubuntu (GNOME on Wayland)
 
 - **`daemon/` (`clipsyncd`)** — Tiny Rust background service (`systemd --user`) listening on `ws://0.0.0.0:8765/ws` (over Tailscale) and `unix://$XDG_RUNTIME_DIR/clipsync.sock` (for GNOME Shell). Deduplicates clips by SHA-256 hash to prevent echo loops.
 - **`gnome-extension/` (`clipsync@biloo0.local`)** — GNOME Shell 50 extension using `Meta.Selection` and `St.Clipboard` to watch and update the Wayland clipboard natively for both text and images.
-- **`android/` (`dev.biloo.clipsync`)** — Minimal Kotlin app using a foreground WebSocket service over Tailscale and Shizuku (`IClipboard` + UID 2000 URI helper) for automatic background copy detection on Android 10–16 without root.
+- **`android/` (`dev.biloo.clipsync`)** — Minimal Kotlin app using a foreground WebSocket service over Tailscale, Shizuku (`IClipboard` + UID 2000 URI helper) for automatic background copy detection on Android 10–17 without root, and a MediaStore observer that automatically forwards new Pixel screenshots to Ubuntu.
 
 ## Setup
 
