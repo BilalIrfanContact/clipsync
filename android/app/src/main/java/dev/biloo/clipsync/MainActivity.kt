@@ -12,6 +12,7 @@ import android.text.InputType
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -30,6 +31,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var hostInput: EditText
     private lateinit var tokenInput: EditText
+    private lateinit var syncScreenshotsBox: CheckBox
     private lateinit var statusView: TextView
     private lateinit var shizukuView: TextView
 
@@ -94,6 +96,12 @@ class MainActivity : AppCompatActivity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         }
 
+        syncScreenshotsBox = CheckBox(this).apply {
+            text = "Auto-sync new Pixel screenshots to laptop"
+            isChecked = prefs.getBoolean(ClipSyncService.KEY_SYNC_SCREENSHOTS, true)
+            setPadding(0, gap / 2, 0, gap / 2)
+        }
+
         val shizukuBtn = Button(this).apply {
             text = "Grant Shizuku Permission"
             setOnClickListener { requestShizukuPermission() }
@@ -103,7 +111,7 @@ class MainActivity : AppCompatActivity() {
             text = "Save & Start Sync"
             setOnClickListener {
                 saveConfig()
-                ensureNotificationPermission()
+                ensureRuntimePermissions()
                 startSyncService(ClipSyncService.ACTION_RECONNECT)
                 Toast.makeText(this@MainActivity, "Sync started", Toast.LENGTH_SHORT).show()
             }
@@ -116,7 +124,19 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        listOf(title, statusView, shizukuView, hostLabel, hostInput, tokenLabel, tokenInput, shizukuBtn, startBtn, stopBtn).forEach {
+        listOf(
+            title,
+            statusView,
+            shizukuView,
+            hostLabel,
+            hostInput,
+            tokenLabel,
+            tokenInput,
+            syncScreenshotsBox,
+            shizukuBtn,
+            startBtn,
+            stopBtn,
+        ).forEach {
             val lp = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
                 bottomMargin = gap / 2
             }
@@ -131,7 +151,7 @@ class MainActivity : AppCompatActivity() {
 
         Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
         refreshShizukuStatus()
-        ensureNotificationPermission()
+        ensureRuntimePermissions()
 
         // If configured via adb extras, auto-start immediately.
         if (intent?.getBooleanExtra("autostart", false) == true) {
@@ -188,6 +208,7 @@ class MainActivity : AppCompatActivity() {
             .edit()
             .putString(ClipSyncService.KEY_HOST, hostInput.text.toString().trim())
             .putString(ClipSyncService.KEY_TOKEN, tokenInput.text.toString().trim())
+            .putBoolean(ClipSyncService.KEY_SYNC_SCREENSHOTS, syncScreenshotsBox.isChecked)
             .apply()
     }
 
@@ -214,11 +235,20 @@ class MainActivity : AppCompatActivity() {
         Shizuku.requestPermission(1001)
     }
 
-    private fun ensureNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1002)
+    private fun ensureRuntimePermissions() {
+        val needed = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                needed.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
+                needed.add(Manifest.permission.READ_MEDIA_IMAGES)
+            }
+        } else if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+        if (needed.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, needed.toTypedArray(), 1002)
         }
     }
 

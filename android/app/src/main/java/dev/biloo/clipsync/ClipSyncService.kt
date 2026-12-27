@@ -45,6 +45,7 @@ class ClipSyncService : Service() {
 
     private lateinit var clipboardManager: ClipboardManager
     private lateinit var shizukuBridge: ShizukuClipboardBridge
+    private lateinit var screenshotWatcher: ScreenshotWatcher
     private var connectivityManager: ConnectivityManager? = null
 
     private var webSocket: WebSocket? = null
@@ -81,6 +82,9 @@ class ClipSyncService : Service() {
         shizukuBridge = ShizukuClipboardBridge(this) {
             ioExecutor.execute { readAndSendLocalClipboard() }
         }
+        screenshotWatcher = ScreenshotWatcher(this, ioExecutor) { mime, bytes ->
+            sendImageBytes(mime, bytes)
+        }
 
         createNotificationChannel()
         startForeground(NOTIFICATION_ID, buildNotification("Starting ClipSync…"))
@@ -108,6 +112,7 @@ class ClipSyncService : Service() {
             ACTION_RECONNECT -> {
                 reconnectDelayMs = 1000L
                 ensureShizukuStarted()
+                syncScreenshotWatcherState()
                 connectWebSocket()
                 return START_STICKY
             }
@@ -115,6 +120,7 @@ class ClipSyncService : Service() {
 
         stopped = false
         ensureShizukuStarted()
+        syncScreenshotWatcherState()
         connectWebSocket()
         return START_STICKY
     }
@@ -125,6 +131,7 @@ class ClipSyncService : Service() {
         runCatching { connectivityManager?.unregisterNetworkCallback(networkCallback) }
         runCatching { webSocket?.close(1000, "Service stopped") }
         webSocket = null
+        screenshotWatcher.stop()
         shizukuBridge.stop()
         ioExecutor.shutdownNow()
         updateStatusBroadcast("Stopped")
@@ -136,6 +143,14 @@ class ClipSyncService : Service() {
     private fun ensureShizukuStarted() {
         if (!shizukuBridge.start()) {
             Log.w(TAG, "Shizuku not ready yet; phone -> laptop automatic sync waiting for Shizuku")
+        }
+    }
+
+    private fun syncScreenshotWatcherState() {
+        if (prefs().getBoolean(KEY_SYNC_SCREENSHOTS, true)) {
+            screenshotWatcher.start()
+        } else {
+            screenshotWatcher.stop()
         }
     }
 
@@ -239,17 +254,7 @@ class ClipSyncService : Service() {
             if (mime != null) {
                 val bytes = readUriBytes(uri)
                 if (bytes != null && bytes.isNotEmpty() && bytes.size <= ClipProtocol.MAX_BYTES) {
-                    val hash = ClipProtocol.computeHash(mime, bytes)
-                    if (hash == lastRemoteHash || hash == lastSentHash) return
-                    lastSentHash = hash
-                    val msg = ClipMessage(
-                        mime = mime,
-                        hash = hash,
-                        data = ClipProtocol.encodeBase64(bytes),
-                        ts = System.currentTimeMillis(),
-                    )
-                    ws.send(ClipProtocol.encodeClipJson(msg))
-                    Log.i(TAG, "Sent image ($mime, ${bytes.size} bytes) -> Ubuntu")
+                    sendImageBytes(mime, bytes)
                     return
                 }
             }
@@ -276,6 +281,24 @@ class ClipSyncService : Service() {
         )
         ws.send(ClipProtocol.encodeClipJson(msg))
         Log.i(TAG, "Sent text (${rawBytes.size} bytes) -> Ubuntu")
+    }
+
+    private fun sendImageBytes(mime: String, bytes: ByteArray) {
+        val ws = webSocket ?: return
+        if (!connected || bytes.isEmpty() || bytes.size > ClipProtocol.MAX_BYTES) return
+
+        val hash = ClipProtocol.computeHash(mime, bytes)
+        if (hash == lastRemoteHash || hash == lastSentHash) return
+        lastSentHash = hash
+
+        val msg = ClipMessage(
+            mime = mime,
+            hash = hash,
+            data = ClipProtocol.encodeBase64(bytes),
+            ts = System.currentTimeMillis(),
+        )
+        ws.send(ClipProtocol.encodeClipJson(msg))
+        Log.i(TAG, "Sent image ($mime, ${bytes.size} bytes) -> Ubuntu")
     }
 
     private fun detectImageMime(desc: android.content.ClipDescription, uri: Uri): String? {
@@ -423,6 +446,7 @@ class ClipSyncService : Service() {
         const val PREFS_NAME = "clipsync_prefs"
         const val KEY_HOST = "host"
         const val KEY_TOKEN = "token"
+        const val KEY_SYNC_SCREENSHOTS = "sync_screenshots"
 
         const val ACTION_RECONNECT = "dev.biloo.clipsync.RECONNECT"
         const val ACTION_SEND_NOW = "dev.biloo.clipsync.SEND_NOW"

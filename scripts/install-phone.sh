@@ -22,8 +22,12 @@ TOKEN="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["token"
 echo "==> Installing ClipSync APK to Pixel 7a..."
 adb install -r "$APK"
 
+echo "==> Granting runtime permissions (notifications + screenshots)..."
+adb shell pm grant dev.biloo.clipsync android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+adb shell pm grant dev.biloo.clipsync android.permission.READ_MEDIA_IMAGES 2>/dev/null || true
+
 echo "==> Pre-configuring host ($TS_IP:8765) and token on Pixel 7a..."
-adb shell am start -n dev.biloo.clipsync/.MainActivity \
+adb shell am start -W -S -n dev.biloo.clipsync/.MainActivity \
   --es host "${TS_IP}:8765" \
   --es token "$TOKEN" \
   --ez autostart true
