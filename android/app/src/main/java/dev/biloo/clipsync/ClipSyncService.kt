@@ -169,6 +169,7 @@ class ClipSyncService : Service() {
 
         webSocket = httpClient.newWebSocket(request, object : WebSocketListener() {
             override fun onOpen(ws: WebSocket, response: Response) {
+                if (ws !== webSocket) return
                 connected = true
                 reconnectDelayMs = 1500L
                 val shizukuNote = if (shizukuBridge.isReady()) {
@@ -183,11 +184,13 @@ class ClipSyncService : Service() {
             }
 
             override fun onMessage(ws: WebSocket, text: String) {
+                if (ws !== webSocket) return
                 val clip = ClipProtocol.decodeClipJson(text) ?: return
                 ioExecutor.execute { applyRemoteClip(clip) }
             }
 
             override fun onClosed(ws: WebSocket, code: Int, reason: String) {
+                if (ws !== webSocket) return
                 connected = false
                 if (!stopped) {
                     updateNotification("Disconnected — reconnecting…")
@@ -197,6 +200,7 @@ class ClipSyncService : Service() {
             }
 
             override fun onFailure(ws: WebSocket, t: Throwable, response: Response?) {
+                if (ws !== webSocket) return
                 connected = false
                 Log.w(TAG, "WebSocket error: ${t.message}")
                 if (!stopped) {
