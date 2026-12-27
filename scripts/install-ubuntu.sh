@@ -18,11 +18,20 @@ systemctl --user daemon-reload
 systemctl --user enable --now clipsyncd.service
 
 echo "==> Installing GNOME Shell extension ($EXT_UUID)..."
-TMP_PACK="$(mktemp -d)"
-trap 'rm -rf "$TMP_PACK"' EXIT
-gnome-extensions pack "$ROOT/gnome-extension" --force --out-dir "$TMP_PACK"
-gnome-extensions install --force "$TMP_PACK/${EXT_UUID}.shell-extension.zip"
-gnome-extensions enable "$EXT_UUID" || true
+mkdir -p "$HOME/.local/share/gnome-shell/extensions"
+rm -rf "$EXT_DIR"
+ln -s "$ROOT/gnome-extension" "$EXT_DIR"
+
+# Enable via gsettings (takes effect immediately if GNOME Shell knows it, or on next Wayland login).
+CURRENT_EXTS="$(gsettings get org.gnome.shell enabled-extensions)"
+if [[ "$CURRENT_EXTS" != *"$EXT_UUID"* ]]; then
+  if [[ "$CURRENT_EXTS" == "@as []" || "$CURRENT_EXTS" == "[]" ]]; then
+    gsettings set org.gnome.shell enabled-extensions "['$EXT_UUID']"
+  else
+    gsettings set org.gnome.shell enabled-extensions "${CURRENT_EXTS%]}, '$EXT_UUID']"
+  fi
+fi
+gnome-extensions enable "$EXT_UUID" 2>/dev/null || echo "Note: Log out and back in once so GNOME Wayland loads the new extension."
 
 echo ""
 echo "==> Done! Current status:"
