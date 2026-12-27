@@ -223,7 +223,7 @@ export default class ClipSyncExtension extends Extension {
                     const written = stream.write_bytes_finish(res);
                     const total = nextBytes.get_size();
                     if (written < total) {
-                        const rest = nextBytes.new_from_bytes(written, total - written);
+                        const rest = GLib.Bytes.new_from_bytes(nextBytes, written, total - written);
                         this._writeQueue.unshift(rest);
                     }
                     this._drainWriteQueue();
