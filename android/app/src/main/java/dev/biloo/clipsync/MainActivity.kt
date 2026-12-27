@@ -82,7 +82,7 @@ class MainActivity : AppCompatActivity() {
         val hostLabel = TextView(this).apply { text = "Ubuntu Tailscale IP:Port" }
         hostInput = EditText(this).apply {
             hint = "100.x.y.z:8765"
-            setText(prefs.getString(ClipSyncService.KEY_HOST, "100.70.90.54:8765"))
+            setText(prefs.getString(ClipSyncService.KEY_HOST, ""))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
         }
 
